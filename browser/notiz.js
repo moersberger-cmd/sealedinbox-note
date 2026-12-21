@@ -9,12 +9,12 @@ const T = {
     fail: "Das hat nicht geklappt. Bitte erneut versuchen.", too_big: "Die Nachricht ist zu lang.",
     copied: "Link kopiert.", copy_failed: "Kopieren nicht möglich. Markieren Sie den Link von Hand.",
     text_copied: "Text kopiert.", expiry: "Wird spätestens {t} automatisch gelöscht.",
-    deleted: "Notiz gelöscht. Der Link funktioniert nicht mehr.", delete_failed: "Löschen nicht möglich. Die Notiz ist eventuell schon weg.",
+    deleted: "Notiz gelöscht. Der Link funktioniert nicht mehr.", delete_failed: "Löschen nicht bestätigt. Die Notiz ist eventuell nicht mehr verfügbar.",
     read_title: "Einmal-Notiz", ask_text: "Jemand hat Ihnen eine Notiz geschickt. Sie lässt sich nur einmal öffnen und wird beim Anzeigen gelöscht.",
     pw_label: "Passwort", pw_hint: "Nach 5 falschen Versuchen wird die Notiz gelöscht.", open: "Notiz anzeigen", opening: "Notiz wird geöffnet.",
     deleted_now: "Diese Notiz wurde jetzt gelöscht. Wenn Sie die Seite verlassen oder neu laden, ist sie nicht mehr abrufbar.",
     copy: "Text kopieren", write_own: "Eigene Notiz schreiben", abuse: "Missbrauch melden",
-    gone_t: "Bereits gelesen oder abgelaufen", gone_b: "Diese Notiz gibt es nicht mehr. Sie wurde schon gelesen oder ist abgelaufen. Fragen Sie den Absender, falls Sie sie noch brauchen.",
+    gone_t: "Notiz nicht verfügbar", gone_b: "Die Notiz wurde abgerufen, gelöscht oder ist abgelaufen. Bitten Sie bei Bedarf um eine neue Notiz.",
     nokey_t: "Link unvollständig (Schlüssel fehlt)", nokey_b: "Dem Link fehlt der Schlüssel hinter dem #. Bitten Sie den Absender, den vollständigen Link noch einmal zu schicken. Die Notiz wurde nicht angetastet.",
     nodec_t: "Entschlüsselung nicht möglich", nodec_b: "Die Notiz konnte nicht entschlüsselt werden, etwa wegen eines beschädigten Links. Sie ist trotzdem gelöscht. Bitten Sie den Absender um eine neue Notiz.",
     err_t: "Gerade nicht erreichbar", err_b: "Der Dienst antwortet nicht. Die Notiz ist unberührt, bitte laden Sie die Seite gleich noch einmal.",
@@ -23,6 +23,14 @@ const T = {
     impressum: "Impressum", privacy: "Datenschutz", nav_label: "Hauptnavigation",
     pw_wrong: "Passwort falsch, noch {n} Versuche.", pw_wrong_1: "Passwort falsch, noch 1 Versuch.", plus: "und",
     ttl: { "1h": "in 1 Stunde", "24h": "in 24 Stunden", "7d": "in 7 Tagen" },
+    save_receipt: "Löschbeleg speichern (.txt)",
+    receipt_hint: "Für später speichern und auf dieser Seite unter „Mit Löschbeleg löschen“ auswählen. Bewahren Sie die Datei getrennt vom Link auf. Jeder mit der Datei kann die Notiz löschen. Sie enthält weder Text noch Leselink.",
+    use_receipt: "Mit Löschbeleg löschen",
+    receipt_limit: "Nach Schließen des Tabs brauchen Sie den zuvor gespeicherten Löschbeleg. Wir können ihn nicht ersetzen. Bereits abgerufene Inhalte bleiben beim Empfänger. Es gibt keine Lesebestätigung.",
+    receipt_file: "Löschbeleg auswählen",
+    delete_receipt: "Notiz endgültig löschen",
+    bad_receipt: "Kein gültiger Löschbeleg. Bitte die gespeicherte Textdatei auswählen.",
+    deleting: "Notiz wird gelöscht …",
   },
   en: {
     loading: "Checking the link.", count: "{n} / 10,000 characters", empty: "Please enter a message.",
@@ -30,12 +38,12 @@ const T = {
     fail: "That did not work. Please try again.", too_big: "The message is too long.",
     copied: "Link copied.", copy_failed: "Copying is not possible. Select the link by hand.",
     text_copied: "Text copied.", expiry: "Deleted automatically {t} at the latest.",
-    deleted: "Note deleted. The link no longer works.", delete_failed: "Could not delete. The note may already be gone.",
+    deleted: "Note deleted. The link no longer works.", delete_failed: "Deletion not confirmed. The note may no longer be available.",
     read_title: "One-time note", ask_text: "Someone sent you a note. It can be opened only once and is deleted when shown.",
     pw_label: "Password", pw_hint: "After 5 wrong attempts the note is deleted.", open: "Show note", opening: "Opening the note.",
     deleted_now: "This note has now been deleted. If you leave or reload the page it can no longer be retrieved.",
     copy: "Copy text", write_own: "Write your own note", abuse: "Report abuse",
-    gone_t: "Already read or expired", gone_b: "This note no longer exists. It was already read or has expired. Ask the sender if you still need it.",
+    gone_t: "Note unavailable", gone_b: "The note was retrieved, deleted or has expired. Ask for a new note if needed.",
     nokey_t: "Link incomplete (key missing)", nokey_b: "The link is missing the key after the #. Ask the sender to send the complete link again. The note has not been touched.",
     nodec_t: "Could not decrypt", nodec_b: "The note could not be decrypted, for example because of a damaged link. It has been deleted all the same. Ask the sender for a new note.",
     err_t: "Currently unavailable", err_b: "The service is not responding. The note is untouched, please reload the page in a moment.",
@@ -44,6 +52,14 @@ const T = {
     impressum: "Legal notice", privacy: "Privacy", nav_label: "Main navigation",
     pw_wrong: "Wrong password, {n} attempts left.", pw_wrong_1: "Wrong password, 1 attempt left.", plus: "and",
     ttl: { "1h": "in 1 hour", "24h": "in 24 hours", "7d": "in 7 days" },
+    save_receipt: "Save deletion file (.txt)",
+    receipt_hint: "Save for later and use “Delete with a deletion file” on this page. Keep the file separate from the link. Anyone with the file can delete the note. It contains neither the text nor the reading link.",
+    use_receipt: "Delete with a deletion file",
+    receipt_limit: "Once you close the tab, you need the deletion file you saved. We cannot replace it. Anything already retrieved stays with the recipient. There is no read receipt.",
+    receipt_file: "Choose deletion file",
+    delete_receipt: "Permanently delete note",
+    bad_receipt: "Invalid deletion file. Choose the saved text file.",
+    deleting: "Deleting note…",
   },
   fr: {
     loading: "Vérification du lien.",
@@ -58,7 +74,7 @@ const T = {
     text_copied: "Texte copié.",
     expiry: "Suppression automatique {t} au plus tard.",
     deleted: "Note supprimée. Le lien ne fonctionne plus.",
-    delete_failed: "Suppression impossible. La note a peut-être déjà disparu.",
+    delete_failed: "Suppression non confirmée. La note est peut-être indisponible.",
     read_title: "Note éphémère",
     ask_text: "Quelqu’un vous a envoyé une note. Elle ne peut être ouverte qu’une seule fois et est supprimée dès qu’elle s’affiche.",
     pw_label: "Mot de passe",
@@ -69,8 +85,8 @@ const T = {
     copy: "Copier le texte",
     write_own: "Écrire ma propre note",
     abuse: "Signaler un abus",
-    gone_t: "Déjà lue ou expirée",
-    gone_b: "Cette note n’existe plus. Elle a déjà été lue ou elle a expiré. Demandez à l’expéditeur si vous en avez encore besoin.",
+    gone_t: "Note indisponible",
+    gone_b: "La note a été récupérée, supprimée ou a expiré. Demandez une nouvelle note si nécessaire.",
     nokey_t: "Lien incomplet (clé manquante)",
     nokey_b: "Il manque la clé après le # dans le lien. Demandez à l’expéditeur de renvoyer le lien complet. La note n’a pas été touchée.",
     nodec_t: "Déchiffrement impossible",
@@ -85,6 +101,14 @@ const T = {
     pw_wrong: "Mot de passe incorrect, encore {n} essais.",
     pw_wrong_1: "Mot de passe incorrect, encore 1 essai.",
     ttl: {"1h": "dans 1 heure", "24h": "dans 24 heures", "7d": "dans 7 jours"},
+    save_receipt: "Enregistrer le fichier de suppression (.txt)",
+    receipt_hint: "À enregistrer pour plus tard, puis choisir « Utiliser un fichier de suppression » sur cette page. Gardez le fichier séparé du lien. Toute personne ayant le fichier peut supprimer la note. Il ne contient ni texte ni lien de lecture.",
+    use_receipt: "Utiliser un fichier de suppression",
+    receipt_limit: "Une fois l’onglet fermé, il faut le fichier enregistré. Nous ne pouvons pas le remplacer. Le destinataire conserve tout contenu déjà récupéré. Aucun accusé de lecture.",
+    receipt_file: "Choisir le fichier de suppression",
+    delete_receipt: "Supprimer définitivement la note",
+    bad_receipt: "Fichier invalide. Choisissez le fichier texte enregistré.",
+    deleting: "Suppression en cours…",
   },
   es: {
     loading: "Comprobando el enlace.",
@@ -99,7 +123,7 @@ const T = {
     text_copied: "Texto copiado.",
     expiry: "Se borrará automáticamente {t} como muy tarde.",
     deleted: "Nota borrada. El enlace ya no funciona.",
-    delete_failed: "No se pudo borrar. Puede que la nota ya no exista.",
+    delete_failed: "Borrado sin confirmar. Es posible que la nota ya no esté disponible.",
     read_title: "Nota de un solo uso",
     ask_text: "Alguien te ha enviado una nota. Solo se puede abrir una vez y se borra al mostrarla.",
     pw_label: "Contraseña",
@@ -110,8 +134,8 @@ const T = {
     copy: "Copiar texto",
     write_own: "Escribir mi propia nota",
     abuse: "Denunciar abuso",
-    gone_t: "Ya leída o caducada",
-    gone_b: "Esta nota ya no existe. Ya se leyó o ha caducado. Pregunta al remitente si todavía la necesitas.",
+    gone_t: "Nota no disponible",
+    gone_b: "La nota se abrió, se borró o caducó. Pide otra si la necesitas.",
     nokey_t: "Enlace incompleto (falta la clave)",
     nokey_b: "Al enlace le falta la clave detrás del #. Pide al remitente que te envíe de nuevo el enlace completo. La nota no se ha tocado.",
     nodec_t: "No se pudo descifrar",
@@ -126,6 +150,14 @@ const T = {
     pw_wrong: "Contraseña incorrecta, te quedan {n} intentos.",
     pw_wrong_1: "Contraseña incorrecta, te queda 1 intento.",
     ttl: {"1h": "en 1 hora", "24h": "en 24 horas", "7d": "en 7 días"},
+    save_receipt: "Guardar archivo de borrado (.txt)",
+    receipt_hint: "Guárdalo para más tarde y selecciona «Usar archivo de borrado» en esta página. Guarda el archivo separado del enlace. Cualquiera que lo tenga puede borrar la nota. No incluye el texto ni el enlace de lectura.",
+    use_receipt: "Usar archivo de borrado",
+    receipt_limit: "Al cerrar la pestaña necesitas el archivo guardado. No podemos reemplazarlo. El destinatario conserva el contenido ya recibido. No hay confirmación de lectura.",
+    receipt_file: "Seleccionar archivo de borrado",
+    delete_receipt: "Borrar nota definitivamente",
+    bad_receipt: "Archivo no válido. Selecciona el archivo de texto guardado.",
+    deleting: "Borrando nota…",
   },
   it: {
     loading: "Verifica del link in corso.",
@@ -140,7 +172,7 @@ const T = {
     text_copied: "Testo copiato.",
     expiry: "Verrà eliminata automaticamente al più tardi {t}.",
     deleted: "Nota eliminata. Il link non funziona più.",
-    delete_failed: "Impossibile eliminare. La nota potrebbe essere già sparita.",
+    delete_failed: "Eliminazione non confermata. La nota potrebbe non essere più disponibile.",
     read_title: "Nota monouso",
     ask_text: "Qualcuno ti ha inviato una nota. Si può aprire una sola volta e viene eliminata quando la visualizzi.",
     pw_label: "Password",
@@ -151,8 +183,8 @@ const T = {
     copy: "Copia testo",
     write_own: "Scrivi la tua nota",
     abuse: "Segnala un abuso",
-    gone_t: "Già letta o scaduta",
-    gone_b: "Questa nota non esiste più. È già stata letta oppure è scaduta. Chiedi al mittente se ti serve ancora.",
+    gone_t: "Nota non disponibile",
+    gone_b: "La nota è stata aperta, eliminata o è scaduta. Se necessario, chiedine un’altra.",
     nokey_t: "Link incompleto (chiave mancante)",
     nokey_b: "Al link manca la chiave dopo il #. Chiedi al mittente di inviare di nuovo il link completo. La nota non è stata toccata.",
     nodec_t: "Decifratura non riuscita",
@@ -167,6 +199,14 @@ const T = {
     pw_wrong: "Password errata, ancora {n} tentativi.",
     pw_wrong_1: "Password errata, ancora 1 tentativo.",
     ttl: {"1h": "tra 1 ora", "24h": "tra 24 ore", "7d": "tra 7 giorni"},
+    save_receipt: "Salva file di eliminazione (.txt)",
+    receipt_hint: "Salvalo per dopo e seleziona «Usa file di eliminazione» su questa pagina. Conserva il file separato dal link. Chiunque abbia il file può eliminare la nota. Non contiene il testo né il link di lettura.",
+    use_receipt: "Usa file di eliminazione",
+    receipt_limit: "Dopo aver chiuso la scheda serve il file salvato. Non possiamo sostituirlo. Il destinatario conserva i contenuti già ricevuti. Nessuna conferma di lettura.",
+    receipt_file: "Seleziona file di eliminazione",
+    delete_receipt: "Elimina definitivamente la nota",
+    bad_receipt: "File non valido. Seleziona il file di testo salvato.",
+    deleting: "Eliminazione in corso…",
   },
   nl: {
     loading: "Link wordt gecontroleerd.",
@@ -181,7 +221,7 @@ const T = {
     text_copied: "Tekst gekopieerd.",
     expiry: "Uiterlijk {t} automatisch gewist.",
     deleted: "Notitie gewist. De link werkt niet meer.",
-    delete_failed: "Wissen is niet gelukt. De notitie is misschien al weg.",
+    delete_failed: "Wissen niet bevestigd. De notitie is mogelijk niet meer beschikbaar.",
     read_title: "Eenmalige notitie",
     ask_text: "Iemand heeft je een notitie gestuurd. Ze kan maar één keer worden geopend en wordt gewist zodra ze wordt getoond.",
     pw_label: "Wachtwoord",
@@ -192,8 +232,8 @@ const T = {
     copy: "Tekst kopiëren",
     write_own: "Eigen notitie schrijven",
     abuse: "Misbruik melden",
-    gone_t: "Al gelezen of verlopen",
-    gone_b: "Deze notitie bestaat niet meer. Ze is al gelezen of verlopen. Vraag het de afzender als je haar nog nodig hebt.",
+    gone_t: "Notitie niet beschikbaar",
+    gone_b: "De notitie is opgehaald, gewist of verlopen. Vraag zo nodig om een nieuwe.",
     nokey_t: "Link onvolledig (sleutel ontbreekt)",
     nokey_b: "In de link ontbreekt de sleutel achter de #. Vraag de afzender om de volledige link opnieuw te sturen. De notitie is niet aangeraakt.",
     nodec_t: "Ontsleutelen mislukt",
@@ -208,6 +248,14 @@ const T = {
     pw_wrong: "Wachtwoord onjuist, nog {n} pogingen.",
     pw_wrong_1: "Wachtwoord onjuist, nog 1 poging.",
     ttl: {"1h": "over 1 uur", "24h": "over 24 uur", "7d": "over 7 dagen"},
+    save_receipt: "Verwijderbestand opslaan (.txt)",
+    receipt_hint: "Bewaar voor later en kies op deze pagina ‘Wissen met verwijderbestand’. Bewaar het bestand apart van de link. Iedereen met het bestand kan de notitie wissen. Het bevat geen tekst of leeslink.",
+    use_receipt: "Wissen met verwijderbestand",
+    receipt_limit: "Na het sluiten van het tabblad heb je het opgeslagen bestand nodig. We kunnen het niet vervangen. De ontvanger behoudt al opgehaalde inhoud. Er is geen leesbevestiging.",
+    receipt_file: "Kies verwijderbestand",
+    delete_receipt: "Notitie definitief wissen",
+    bad_receipt: "Ongeldig bestand. Kies het opgeslagen tekstbestand.",
+    deleting: "Notitie wissen…",
   },
   pl: {
     loading: "Sprawdzanie linku.",
@@ -222,7 +270,7 @@ const T = {
     text_copied: "Tekst skopiowany.",
     expiry: "Zostanie automatycznie usunięta najpóźniej {t}.",
     deleted: "Notatka usunięta. Link już nie działa.",
-    delete_failed: "Nie udało się usunąć. Notatki może już nie być.",
+    delete_failed: "Nie potwierdzono usunięcia. Notatka może być już niedostępna.",
     read_title: "Jednorazowa notatka",
     ask_text: "Ktoś przesłał Ci notatkę. Można ją otworzyć tylko raz, a po wyświetleniu zostaje usunięta.",
     pw_label: "Hasło",
@@ -233,8 +281,8 @@ const T = {
     copy: "Kopiuj tekst",
     write_own: "Napisz własną notatkę",
     abuse: "Zgłoś nadużycie",
-    gone_t: "Już odczytana lub wygasła",
-    gone_b: "Tej notatki już nie ma. Została odczytana albo wygasła. Jeśli nadal jej potrzebujesz, zapytaj nadawcę.",
+    gone_t: "Notatka niedostępna",
+    gone_b: "Notatka została pobrana, usunięta lub wygasła. W razie potrzeby poproś o nową.",
     nokey_t: "Link niekompletny (brak klucza)",
     nokey_b: "W linku brakuje klucza za znakiem #. Poproś nadawcę o ponowne wysłanie pełnego linku. Notatka nie została naruszona.",
     nodec_t: "Nie można odszyfrować",
@@ -249,6 +297,14 @@ const T = {
     pw_wrong: "Nieprawidłowe hasło, pozostały {n} próby.",
     pw_wrong_1: "Nieprawidłowe hasło, pozostała 1 próba.",
     ttl: {"1h": "za 1 godzinę", "24h": "za 24 godziny", "7d": "za 7 dni"},
+    save_receipt: "Zapisz plik do usunięcia (.txt)",
+    receipt_hint: "Zapisz na później i wybierz na tej stronie „Usuń za pomocą pliku”. Przechowuj plik osobno od linku. Każdy, kto ma plik, może usunąć notatkę. Plik nie zawiera treści ani linku do odczytu.",
+    use_receipt: "Usuń za pomocą pliku",
+    receipt_limit: "Po zamknięciu karty potrzebny jest wcześniej zapisany plik. Nie możemy go odtworzyć. Odbiorca zachowa już pobraną treść. Nie ma potwierdzenia odczytu.",
+    receipt_file: "Wybierz plik do usunięcia",
+    delete_receipt: "Usuń notatkę na stałe",
+    bad_receipt: "Nieprawidłowy plik. Wybierz zapisany plik tekstowy.",
+    deleting: "Usuwanie notatki…",
   },
 };
 const seite = document.body.dataset.notePage;
@@ -282,7 +338,46 @@ async function senden(pfad, methode, opts = {}) {
   return res;
 }
 
+async function loeschen(beleg, status) {
+  status.textContent = t("deleting");
+  try {
+    const res = await senden("/api/notes/" + beleg.id, "DELETE", { token: beleg.token });
+    status.textContent = res.status === 204 ? t("deleted") : t("delete_failed");
+    return res.status === 204;
+  } catch {
+    status.textContent = t("fail");
+    return false;
+  }
+}
+
+function belegEinlesen() {
+  const feld = $("receipt-file"), knopf = $("receipt-delete"), status = $("receipt-status");
+  feld.value = "";
+  feld.addEventListener("change", () => {
+    status.textContent = "";
+    knopf.disabled = !feld.files.length;
+  });
+  knopf.addEventListener("click", async () => {
+    const datei = feld.files[0];
+    if (!datei) return;
+    feld.disabled = knopf.disabled = $("note-submit").disabled = true;
+    try {
+      // Nur die beiden festen Felder akzeptieren, niemals einen Pfad aus der Datei.
+      const treffer = datei.size <= 160 && /^SealedInbox-delete-v1:([a-f0-9]{32}):([a-f0-9]{64})$/.exec((await datei.text()).trim());
+      if (!treffer) {
+        status.textContent = t("bad_receipt");
+        feld.value = "";
+        return;
+      }
+      if (await loeschen({ id: treffer[1], token: treffer[2] }, status)) feld.value = "";
+    } catch { status.textContent = t("bad_receipt"); }
+    finally { feld.disabled = $("note-submit").disabled = false; knopf.disabled = !feld.files.length; }
+  });
+}
+
 function erzeugen() {
+  for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
+  belegEinlesen();
   const form = $("note-form"), text = $("note-text"), status = $("note-status");
   let letzte = null;
   const zaehle = () => { $("note-count").textContent = t("count", { n: [...text.value].length.toLocaleString(ZAHLEN[lang]) }); };
@@ -293,7 +388,7 @@ function erzeugen() {
     status.textContent = "";
     if (!text.value.trim()) { status.textContent = t("empty"); text.focus(); return; }
     if ([...text.value].length > MAX_ZEICHEN) { status.textContent = t("too_big"); return; }
-    $("note-submit").disabled = true;
+    $("note-submit").disabled = $("receipt-file").disabled = $("receipt-delete").disabled = true;
     status.textContent = t("busy");
     try {
       const ttl = $("note-ttl").value;
@@ -308,12 +403,19 @@ function erzeugen() {
       $("note-link").value = location.origin + "/n/" + j.id + "?lang=" + lang + "#" + schluessel;
       $("note-expiry").textContent = t("expiry", { t: T[lang].ttl[ttl] });
       text.value = ""; $("note-password").value = ""; zaehle();
+      $("receipt-file").value = "";
+      $("receipt-status").textContent = "";
+      $("receipt-use").open = false;
+      $("receipt-use").hidden = true;
       form.hidden = true;
       $("note-result").hidden = false;
       status.textContent = "";
       $("note-link").focus(); $("note-link").select();
     } catch { status.textContent = t("fail"); }
-    finally { $("note-submit").disabled = false; }
+    finally {
+      $("note-submit").disabled = $("receipt-file").disabled = false;
+      $("receipt-delete").disabled = !$("receipt-file").files.length;
+    }
   });
   $("note-link").addEventListener("focus", (e) => e.target.select());
   $("note-copy").addEventListener("click", async () => {
@@ -321,17 +423,30 @@ function erzeugen() {
     status.textContent = ok ? t("copied") : t("copy_failed");
     if (!ok) { $("note-link").focus(); $("note-link").select(); }
   });
+  $("save-receipt").addEventListener("click", () => {
+    if (!letzte) return;
+    const datei = new Blob(["SealedInbox-delete-v1:" + letzte.id + ":" + letzte.token + "\n"], { type: "text/plain" });
+    const link = document.createElement("a");
+    link.download = "SealedInbox-delete-" + letzte.id.slice(0, 8) + ".txt";
+    link.href = URL.createObjectURL(datei);
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  });
   $("note-delete").addEventListener("click", async () => {
     if (!letzte) return;
-    try {
-      const res = await senden("/api/notes/" + letzte.id, "DELETE", { token: letzte.token });
-      status.textContent = res.status === 204 ? t("deleted") : t("delete_failed");
-      if (res.status === 204) { $("note-link").value = ""; letzte = null; $("note-copy").disabled = true; $("note-delete").disabled = true; }
-    } catch { status.textContent = t("delete_failed"); }
+    $("note-delete").disabled = $("note-again").disabled = $("note-copy").disabled = true;
+    if (await loeschen(letzte, status)) {
+      $("note-link").value = "";
+      $("receipt-save").hidden = true;
+      letzte = null;
+    }
+    $("note-again").disabled = false;
+    $("note-delete").disabled = $("note-copy").disabled = !letzte;
   });
   $("note-again").addEventListener("click", () => {
     $("note-result").hidden = true; $("note-link").value = ""; letzte = null;
     $("note-copy").disabled = false; $("note-delete").disabled = false;
+    $("receipt-use").hidden = $("receipt-save").hidden = false;
     form.hidden = false; status.textContent = ""; text.focus();
   });
 }

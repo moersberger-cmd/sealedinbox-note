@@ -16,7 +16,7 @@ Only the one-time note is encrypted in the browser. The mailbox part of SealedIn
 8. **Opening deletes.** `server/notes.ts`, `/open`: one `DELETE ... RETURNING` statement removes the row and returns the data, but only if the access hash matches and, for password notes, the verification hash matches and fewer than 5 failed attempts have been counted. A wrong or missing access value gets the same answer as a note that does not exist (404), consumes nothing and counts nothing. After a successful open the page removes the fragment from the address bar (`history.replaceState`).
 9. **Failed attempts.** With a correct access value, a wrong verification value for a password note increments `fehlversuche` (`UPDATE ... RETURNING`). At 5 (`notizMaxFehlversuche`) the note is deleted.
 10. **Expiry.** The sender chooses 1 hour, 24 hours or 7 days (`notizTtlMinuten`, also unread). Expired rows are no longer served (`expires_at > ?`) and are removed by `raeumeNotizenAuf()`, which the full service calls from a scheduled job every minute. That job is not part of this excerpt.
-11. **Early deletion.** `DELETE /api/notes/<id>` with the delete token as a bearer token. The token lives only in the memory of the sender's page; after closing it, early deletion is no longer possible.
+11. **Early deletion.** `DELETE /api/notes/<id>` with the delete token as a bearer token. The page keeps the token in memory. The sender can explicitly save a deletion file containing the ID and token. Anyone with that file can delete the note even after the tab is closed. It contains neither the text nor the reading link. The page checks the file locally and sends the ID and token to the same endpoint only on explicit deletion.
 
 ### Legacy notes (until 2026-12-19)
 
