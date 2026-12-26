@@ -55,14 +55,11 @@ export async function behandleNotizen(req: Request, env: Env, jetzt = Date.now()
     if (!ttlMin || (body.hasPassword !== true && body.hasPassword !== false)) return fehler(400, "ungueltig");
     if (ctLaenge > KONFIG.notizMaxChiffratBytes) return fehler(413, "zu_gross");
     if (ctLaenge < 17 || b64urlLaenge(body.iv) !== 12) return fehler(400, "ungueltig");
-    // Format 1 (ohne Auffüllung, ohne Zugriffswert): Altbestand bis 2026-12-19, danach entfernen. Fehlt das Feld, gilt Format 1.
-    const format = body.format === undefined ? 1 : body.format;
-    if (format !== 1 && format !== 2) return fehler(400, "ungueltig");
-    if (format === 2) {
-      // Auffüllung auf Vielfache von 1.024 Byte plus 16 Byte GCM-Tag: Die Chiffratlänge verrät den Text nur auf 1.024 Byte genau.
-      if ((ctLaenge - 16) <= 0 || (ctLaenge - 16) % 1024 !== 0) return fehler(400, "ungueltig");
-      if (b64urlLaenge(body.access) !== 32) return fehler(400, "ungueltig");
-    } else if (body.access !== undefined && body.access !== null) return fehler(400, "ungueltig");
+    // Nur Format 2: Auffüllung und Zugriffswert sind Pflicht. Format 1 (ohne beides) nimmt der Dienst seit dem Stichtag 2026-12-19 nicht mehr an.
+    if (body.format !== 2) return fehler(400, "ungueltig");
+    // Auffüllung auf Vielfache von 1.024 Byte plus 16 Byte GCM-Tag: Die Chiffratlänge verrät den Text nur auf 1.024 Byte genau.
+    if ((ctLaenge - 16) <= 0 || (ctLaenge - 16) % 1024 !== 0) return fehler(400, "ungueltig");
+    if (b64urlLaenge(body.access) !== 32) return fehler(400, "ungueltig");
     if (mitPasswort ? b64urlLaenge(body.salt) !== 16 : body.salt !== undefined && body.salt !== null) return fehler(400, "ungueltig");
     // Prüfwert nur bei Passwort-Notizen (32 Byte); der Server speichert nur seinen Hash.
     if (mitPasswort ? b64urlLaenge(body.verifier) !== 32 : body.verifier !== undefined && body.verifier !== null) return fehler(400, "ungueltig");
@@ -82,12 +79,17 @@ export async function behandleNotizen(req: Request, env: Env, jetzt = Date.now()
           AND (SELECT COUNT(*) FROM notes) < ?`)
         .bind(id, body.ciphertext, body.iv, mitPasswort ? body.salt : null, mitPasswort ? 1 : 0, jetzt, laeuftAb,
           await sha256Hex(loeschToken), mitPasswort ? await sha256Hex(body.verifier as string) : null,
-          format === 2 ? await sha256Hex(body.access as string) : null, format, ipHash, jetzt - 60 * MIN, KONFIG.notizenJeIpUndStunde,
+          await sha256Hex(body.access as string), 2, ipHash, jetzt - 60 * MIN, KONFIG.notizenJeIpUndStunde,
           jetzt - MIN, KONFIG.notizenGesamtJeMinute, KONFIG.notizenMaxGespeichert),
       env.DB.prepare("INSERT INTO note_erzeugungen (ip_hash, zeit) SELECT ?, ? WHERE EXISTS (SELECT 1 FROM notes WHERE id = ?)")
         .bind(ipHash, jetzt, id),
     ]);
-    if (insert.meta.changes !== 1) return fehler(429, "zu_viele_notizen");
+    if (insert.meta.changes !== 1) {
+      // Die Grenze je Anschluss liegt bei der Nutzerin; ein volles oder überlastetes System nicht: eigener Fehler, damit die Seite es sagen kann.
+      const eigene = await env.DB.prepare("SELECT COUNT(*) AS n FROM note_erzeugungen WHERE ip_hash = ? AND zeit > ?")
+        .bind(ipHash, jetzt - 60 * MIN).first<{ n: number }>();
+      return (eigene?.n ?? 0) >= KONFIG.notizenJeIpUndStunde ? fehler(429, "zu_viele_notizen") : fehler(503, "dienst_ausgelastet");
+    }
     return json({ id, deleteToken: loeschToken, laeuftAb }, 201);
   }
 
@@ -108,11 +110,11 @@ export async function behandleNotizen(req: Request, env: Env, jetzt = Date.now()
       const body = await leseJson(req);
       if (body && b64urlLaenge(body.access) === 32) aHash = await sha256Hex(body.access as string);
     }
-    // access_hash IS NULL: Altbestand (bis 2026-12-19, danach entfernen), Auskunft wie bisher auch per GET.
-    const z = await env.DB.prepare("SELECT has_password, salt, format FROM notes WHERE id = ? AND expires_at > ? AND (access_hash IS NULL OR access_hash = ?)")
-      .bind(id, jetzt, aHash).first<{ has_password: number; salt: string | null; format: number }>();
-    // Der Salt ist nicht geheim; der Browser braucht ihn, um vor dem Abruf den Prüfwert abzuleiten.
-    return z ? json({ hasPassword: z.has_password === 1, salt: z.salt, format: z.format }) : nichtDa();
+    const z = await env.DB.prepare("SELECT has_password, salt, format, expires_at FROM notes WHERE id = ? AND expires_at > ? AND access_hash = ?")
+      .bind(id, jetzt, aHash).first<{ has_password: number; salt: string | null; format: number; expires_at: number }>();
+    // Der Salt ist nicht geheim; der Browser braucht ihn, um vor dem Abruf den Prüfwert abzuleiten. Den Ablaufzeitpunkt zeigt die
+    // Leseseite, damit die Empfängerin weiß, bis wann die Notiz lesbar ist (nur mit passendem Zugriffswert, wie die übrigen Angaben).
+    return z ? json({ hasPassword: z.has_password === 1, salt: z.salt, format: z.format, laeuftAb: z.expires_at }) : nichtDa();
   }
 
   // Abrufen und Löschen in einer atomaren Anweisung.
@@ -125,26 +127,31 @@ export async function behandleNotizen(req: Request, env: Env, jetzt = Date.now()
     const body = await leseJson(req);
     const verifier = body && b64urlLaenge(body.verifier) === 32 ? (body.verifier as string) : null;
     const vHash = verifier ? await sha256Hex(verifier) : null;
+    // Der Browser kann dasselbe Passwort in bis zu zwei weiteren Unicode-Schreibweisen (NFC/NFD) anbieten. Alle Werte prüft
+    // dieselbe Anweisung; ein Fehlversuch zählt dadurch nur einmal.
+    const alternativen = verifier && Array.isArray(body?.alternativen) ? (body!.alternativen as unknown[]).slice(0, 2).filter((v): v is string => b64urlLaenge(v) === 32) : [];
+    const vHashes = [vHash ?? "", ...(await Promise.all(alternativen.map(sha256Hex)))];
+    while (vHashes.length < 3) vHashes.push(vHashes[0]);
     const aHash = body && b64urlLaenge(body.access) === 32 ? await sha256Hex(body.access as string) : null;
-    // Löschen nur mit passendem Zugriffswert (access_hash IS NULL: Altbestand bis 2026-12-19, danach entfernen) und, wenn die Notiz
-    // ein Passwort hat, mit passendem Prüfwert (Hash-Vergleich in SQL). Ohne passenden Zugriffswert wird nichts verbraucht und nichts gezählt.
+    // Löschen nur mit passendem Zugriffswert und, wenn die Notiz ein Passwort hat, mit passendem Prüfwert (Hash-Vergleich in SQL).
+    // Ohne passenden Zugriffswert wird nichts verbraucht und nichts gezählt. Die Kennung allein genügt nie.
     const z = await env.DB.prepare(`DELETE FROM notes WHERE id = ? AND expires_at > ?
-      AND (access_hash IS NULL OR access_hash = ?)
-      AND (has_password = 0 OR (verifier_hash = ? AND fehlversuche < ?))
+      AND access_hash = ?
+      AND (has_password = 0 OR (verifier_hash IN (?, ?, ?) AND fehlversuche < ?))
       RETURNING ciphertext, iv, salt, has_password, format`)
-      .bind(id, jetzt, aHash, vHash, KONFIG.notizMaxFehlversuche).first<{ ciphertext: string; iv: string; salt: string | null; has_password: number; format: number }>();
+      .bind(id, jetzt, aHash, ...vHashes, KONFIG.notizMaxFehlversuche).first<{ ciphertext: string; iv: string; salt: string | null; has_password: number; format: number }>();
     if (z) return json({ ciphertext: z.ciphertext, iv: z.iv, salt: z.salt, hasPassword: z.has_password === 1, format: z.format });
     if (!vHash) {
       // Kein (gültiger) Prüfwert: nichts verbrauchen, nur sagen, dass er fehlt.
-      const da = await env.DB.prepare("SELECT 1 AS x FROM notes WHERE id = ? AND expires_at > ? AND has_password = 1 AND (access_hash IS NULL OR access_hash = ?)")
+      const da = await env.DB.prepare("SELECT 1 AS x FROM notes WHERE id = ? AND expires_at > ? AND has_password = 1 AND access_hash = ?")
         .bind(id, jetzt, aHash).first();
       return da ? fehler(400, "verifier") : nichtDa();
     }
     // Falscher Prüfwert bei einer Passwort-Notiz: Fehlversuch zählen, nach dem letzten löschen.
     const f = await env.DB.prepare(`UPDATE notes SET fehlversuche = fehlversuche + 1
-      WHERE id = ? AND expires_at > ? AND has_password = 1 AND (access_hash IS NULL OR access_hash = ?)
-        AND verifier_hash <> ? AND fehlversuche < ?
-      RETURNING fehlversuche`).bind(id, jetzt, aHash, vHash, KONFIG.notizMaxFehlversuche).first<{ fehlversuche: number }>();
+      WHERE id = ? AND expires_at > ? AND has_password = 1 AND access_hash = ?
+        AND verifier_hash NOT IN (?, ?, ?) AND fehlversuche < ?
+      RETURNING fehlversuche`).bind(id, jetzt, aHash, ...vHashes, KONFIG.notizMaxFehlversuche).first<{ fehlversuche: number }>();
     if (!f) {
       // Limit schon erreicht (z. B. parallele Fehlversuche): Notiz sicher entfernen.
       await env.DB.prepare("DELETE FROM notes WHERE id = ? AND fehlversuche >= ?").bind(id, KONFIG.notizMaxFehlversuche).run();
@@ -168,6 +175,8 @@ export async function behandleNotizen(req: Request, env: Env, jetzt = Date.now()
 export function raeumeNotizenAuf(env: Env, jetzt: number) {
   return [
     env.DB.prepare("DELETE FROM notes WHERE expires_at <= ?").bind(jetzt),
+    // Notizen ohne Zugriffswert (Altbestand, Format 1) sind seit dem Stichtag nicht mehr abrufbar: entfernen statt liegen lassen.
+    env.DB.prepare("DELETE FROM notes WHERE access_hash IS NULL"),
     env.DB.prepare("DELETE FROM note_erzeugungen WHERE zeit <= ?").bind(jetzt - 60 * MIN),
   ];
 }

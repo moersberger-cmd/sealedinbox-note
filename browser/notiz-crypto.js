@@ -27,6 +27,11 @@ export function fromB64u(text) {
   return Uint8Array.from(s, (c) => c.charCodeAt(0));
 }
 
+/** Dasselbe Passwort in den Unicode-Schreibweisen, die Geräte erzeugen: wie eingegeben, NFC, NFD (ohne Doppelte). */
+export function passwortVarianten(passwort) {
+  return [...new Set([passwort, passwort.normalize("NFC"), passwort.normalize("NFD")])];
+}
+
 export function neuerSchluessel() {
   return toB64u(crypto.getRandomValues(new Uint8Array(32)));
 }
@@ -71,6 +76,13 @@ export async function zugriffswert(schluesselB64) {
     { name: "HKDF", hash: "SHA-256", salt: new Uint8Array(0), info: INFO_ZUGRIFF }, hk, 256)));
 }
 
+/** Prüfwert für den Abruf: wie eingegeben als `verifier`, weitere Unicode-Schreibweisen (NFC/NFD) als `alternativen`.
+    Der Server prüft alle in einer Anweisung, ein Fehlversuch zählt dort einmal. */
+export async function pruefwerte(schluesselB64, passwort, salt) {
+  const alle = await Promise.all(passwortVarianten(passwort).map((p) => pruefwert(schluesselB64, p, salt)));
+  return { verifier: alle[0], ...(alle.length > 1 ? { alternativen: alle.slice(1) } : {}) };
+}
+
 /** Auffüllen nach ISO/IEC 7816-4: ein Byte 0x80, dann Nullbytes bis zum nächsten Vielfachen von 1.024 Byte. */
 export function auffuellen(bytes) {
   const out = new Uint8Array(Math.ceil((bytes.length + 1) / BLOCK) * BLOCK);
@@ -90,6 +102,11 @@ export function entfuellen(bytes) {
 
 /** Verschlüsselt Text. Liefert den Anfragekörper für POST /api/notes (ohne ttl) und den Schlüssel fürs Fragment. */
 export async function verschluessele(text, passwort = "") {
+  return verschluesseleRoh(text, passwort.normalize("NFC")); // Neue Notizen immer in NFC, damit „ü“ von Mac, Windows und Handy gleich zählt.
+}
+
+/** Wie verschluessele, aber mit dem Passwort genau wie übergeben (so entstanden Notizen vor der Normalisierung). */
+export async function verschluesseleRoh(text, passwort = "") {
   if (!text || [...text].length > MAX_ZEICHEN) throw new Error("laenge");
   const schluessel = neuerSchluessel();
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -107,6 +124,18 @@ export async function verschluessele(text, passwort = "") {
 
 /** Entschlüsselt die Antwort von POST /api/notes/:id/open. Wirft bei falschem Schlüssel oder Passwort. */
 export async function entschluessele(antwort, schluessel, passwort = "") {
+  if (antwort.hasPassword) {
+    // Bestehende Notizen wurden mit dem Passwort so abgeleitet, wie das Gerät es lieferte (NFC oder NFD): alle Schreibweisen probieren.
+    let fehler;
+    for (const variante of passwortVarianten(passwort)) {
+      try { return await entschluesseleMit(antwort, schluessel, variante); } catch (e) { fehler = e; }
+    }
+    throw fehler;
+  }
+  return entschluesseleMit(antwort, schluessel, "");
+}
+
+async function entschluesseleMit(antwort, schluessel, passwort) {
   const salt = antwort.salt ? fromB64u(antwort.salt) : null;
   const key = await aesSchluessel(schluessel, antwort.hasPassword ? passwort : "", salt);
   const format = antwort.format === undefined || antwort.format === null ? 1 : antwort.format; // Altbestand bis 2026-12-19, danach entfernen
