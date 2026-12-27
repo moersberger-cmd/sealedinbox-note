@@ -86,7 +86,7 @@ test/crypto.test.mjs               tests for the browser crypto
 checksums.sha256                   SHA-256 of the three browser files
 ```
 
-The page that creates notes (`/notiz/`) loads `pageview.js` from the release build. It sends the page path (never query or hash), the referrer and campaign parameters from the URL to the operator's own counter at adminpanel.moersbergerit.de, only on sealedinbox.eu. It never sends note content. The read page (`/n/…`) does not load it.
+The page that creates notes (`/notiz/`) loads `pageview.js` from the release build. It sends the page path (never query or hash), the referrer and campaign parameters from the URL to the operator's own counter at adminpanel.moersbergerit.de, only on sealedinbox.eu. It never sends note content. The read page (`/n/…`) does not load it. While a note is created, the counter also receives fixed steps for daily totals. These requests contain no note content, link, key, referrer or visitor identifier.
 
 Tests: `npm test` (Node 20 or newer, no dependencies).
 

@@ -86,7 +86,7 @@ test/crypto.test.mjs               Tests der Browser-Kryptografie
 checksums.sha256                   SHA-256 der drei Browser-Dateien
 ```
 
-Die Seite zum Erzeugen (`/notiz/`) lädt `pageview.js` aus dem Release-Build. Es sendet den Seitenpfad (nie Query oder Hash), den Referrer und Kampagnenparameter aus der URL an den eigenen Zähler des Betreibers unter adminpanel.moersbergerit.de, nur auf sealedinbox.eu. Notizinhalte sendet es nie. Die Leseseite (`/n/…`) lädt es nicht.
+Die Seite zum Erzeugen (`/notiz/`) lädt `pageview.js` aus dem Release-Build. Es sendet den Seitenpfad (nie Query oder Hash), den Referrer und Kampagnenparameter aus der URL an den eigenen Zähler des Betreibers unter adminpanel.moersbergerit.de, nur auf sealedinbox.eu. Notizinhalte sendet es nie. Die Leseseite (`/n/…`) lädt es nicht. Beim Erstellen übermittelt der Zähler zusätzlich feste Schritte für die Tagesstatistik. Diese Meldungen enthalten weder Notizinhalt, Link, Schlüssel, Referrer noch Besucherkennung.
 
 Tests: `npm test` (Node 20 oder neuer, keine Abhängigkeiten).
 
