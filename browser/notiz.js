@@ -440,14 +440,21 @@ function erzeugen() {
     $("note-count").classList.toggle("over", n > MAX_ZEICHEN);
     text.setAttribute("aria-invalid", String(n > MAX_ZEICHEN));
   };
-  text.addEventListener("input", zaehle);
+  text.setAttribute("aria-describedby", "note-count note-status");
+  text.addEventListener("input", () => {
+    if (text.getAttribute("aria-invalid") === "true") status.textContent = "";
+    zaehle();
+  });
   zaehle();
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if ($("note-submit").disabled) return;
     status.textContent = "";
-    if (!text.value.trim()) { status.textContent = t("empty"); text.focus(); return; }
+    if (!text.value.trim()) { text.setAttribute("aria-invalid", "true"); status.textContent = t("empty"); text.focus(); return; }
     if ([...text.value].length > MAX_ZEICHEN) { status.textContent = t("too_big"); text.focus(); return; }
     $("note-submit").disabled = $("receipt-file").disabled = $("receipt-delete").disabled = true;
+    // Nur die tatsächlich abgeschickte Fassung darf nach Erfolg geleert werden.
+    text.readOnly = $("note-password").readOnly = $("note-ttl").disabled = true;
     status.textContent = t("busy");
     try {
       const ttl = $("note-ttl").value;
@@ -474,6 +481,7 @@ function erzeugen() {
       $("note-link").focus(); $("note-link").select();
     } catch { status.textContent = t("fail"); }
     finally {
+      text.readOnly = $("note-password").readOnly = $("note-ttl").disabled = false;
       $("note-submit").disabled = $("receipt-file").disabled = false;
       $("receipt-delete").disabled = !$("receipt-file").files.length;
     }
